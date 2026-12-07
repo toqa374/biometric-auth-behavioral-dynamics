@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Behavioral Biometrics Demo - Touch &amp; Mouse Dynamics</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">&#9673;</span>
+      <div>
+        <h1>Behavioral Biometrics: Touch &amp; Mouse Dynamics</h1>
+        <p class="sub">CYSE 304 &middot; Topic #12 &middot; Who you are is <em>how</em> you move</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span id="serverDot" class="dot dot-off" title="Server connection"></span>
+      <span id="serverText" class="muted">connecting&hellip;</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- ============ LEFT: capture ============ -->
+    <section class="panel capture" aria-label="Capture zone">
+      <div class="mode-row">
+        <div class="seg" role="tablist" aria-label="Mode">
+          <button id="modeEnroll" class="seg-btn active" role="tab" aria-selected="true">1 &middot; Enroll genuine user</button>
+          <button id="modeVerify" class="seg-btn" role="tab" aria-selected="false">2 &middot; Verify / test impostor</button>
+        </div>
+      </div>
+
+      <p id="instruction" class="instruction">
+        Press on the <strong class="c-start">green START</strong> dot, drag along the faint guide,
+        and release inside the <strong class="c-end">blue TARGET</strong> ring.
+      </p>
+
+      <div class="canvas-wrap">
+        <canvas id="pad" aria-label="Movement capture canvas"></canvas>
+        <div id="padToast" class="pad-toast" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="counter-row">
+        <div>
+          <div class="counter-label">Enrolled samples</div>
+          <div class="counter-value"><span id="countNow">0</span> / <span id="countTarget">5</span></div>
+        </div>
+        <div id="dots" class="dots" aria-hidden="true"></div>
+        <div class="counter-actions">
+          <button id="btnReset" class="btn btn-danger">Reset enrollment</button>
+        </div>
+      </div>
+      <p id="readyHint" class="hint"></p>
+
+      <div class="threshold-card">
+        <div class="threshold-head">
+          <label for="threshold">Decision threshold (sensitivity)</label>
+          <span class="threshold-val"><span id="thresholdVal">60</span>%</span>
+        </div>
+        <input id="threshold" type="range" min="20" max="95" step="1" value="60">
+        <div class="threshold-scale">
+          <span>Lenient &middot; fewer false rejects</span>
+          <span>Strict &middot; fewer false accepts</span>
+        </div>
+        <div class="threshold-foot">
+          <span class="muted">Suggested from enrollment: <strong id="suggestedVal">&ndash;</strong></span>
+          <span>
+            <button id="btnUseSuggested" class="btn btn-ghost btn-small" disabled>Use suggested</button>
+            <button id="btnDefaultThr" class="btn btn-ghost btn-small">Default (60)</button>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ RIGHT: results ============ -->
+    <section class="results">
+      <div id="banner" class="banner banner-idle" role="status" aria-live="polite">
+        <div class="banner-main">
+          <div id="bannerTitle" class="banner-title">AWAITING ATTEMPT</div>
+          <div id="bannerSub" class="banner-sub">Enroll the genuine user, then verify.</div>
+        </div>
+        <div class="banner-meter">
+          <div class="meter-num"><span id="scoreNum">&ndash;</span><small>%</small></div>
+          <div class="meter-label">match score</div>
+          <div class="meter-bar"><div id="meterFill" class="meter-fill"></div><div id="meterThr" class="meter-thr"></div></div>
+          <div class="meter-caption">threshold <strong id="bannerThr">60</strong>%</div>
+        </div>
+      </div>
+      <p id="explain" class="explain"></p>
+
+      <div class="panel">
+        <h2>Live telemetry <span class="muted small">current attempt vs. enrolled baseline</span></h2>
+        <div id="keyCards" class="key-cards"></div>
+        <div class="profile-block">
+          <div class="profile-head">
+            <h3>Speed profile over the stroke</h3>
+            <div class="legend">
+              <span><i class="sw sw-base"></i>enrolled mean &plusmn; 1&sigma;</span>
+              <span><i class="sw sw-cur"></i>this attempt</span>
+            </div>
+          </div>
+          <canvas id="profileCanvas" aria-label="Speed profile chart"></canvas>
+        </div>
+        <details id="detailsBox" open>
+          <summary>All behavioral features (z-score = distance from baseline in std-devs)</summary>
+          <div class="table-scroll">
+            <table id="featTable" class="feat-table">
+              <thead>
+                <tr><th>Feature</th><th class="num">Attempt</th><th class="num">Baseline</th><th class="num">&plusmn; std</th><th>Deviation</th><th>Verdict</th></tr>
+              </thead>
+              <tbody><tr><td colspan="6" class="muted center">No attempt yet.</td></tr></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+
+      <div class="panel">
+        <h2>Demo history <span class="muted small">most recent first</span></h2>
+        <div class="table-scroll history-scroll">
+          <table id="histTable" class="hist-table">
+            <thead><tr><th>Time</th><th>Mode</th><th class="num">Score</th><th class="num">Thr.</th><th>Result</th></tr></thead>
+            <tbody><tr><td colspan="5" class="muted center">Nothing yet.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    Coordinates are normalised to a 1000&times;420 virtual canvas so speeds (u/s) are comparable across screens.
+    No raw strokes are stored &mdash; only summary features.
+  </footer>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
